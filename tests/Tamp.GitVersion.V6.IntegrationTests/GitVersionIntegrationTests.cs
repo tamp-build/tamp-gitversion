@@ -12,12 +12,13 @@ namespace Tamp.GitVersion.V6.IntegrationTests;
 /// a real git history with tags + a real branch, so GitVersion has
 /// something to chew on.
 /// </summary>
+[Collection(nameof(GitVersionIntegrationTests))]
 public sealed class GitVersionIntegrationTests
 {
     private readonly ITestOutputHelper _output;
     public GitVersionIntegrationTests(ITestOutputHelper output) => _output = output;
 
-    private static Tool ResolveTool()
+    internal static Tool ResolveTool()
     {
         // Walk PATH first (covers `dotnet tool install -g` adding ~/.dotnet/tools to PATH on every OS).
         var pathVar = Environment.GetEnvironmentVariable("PATH") ?? "";
@@ -38,7 +39,7 @@ public sealed class GitVersionIntegrationTests
             if (File.Exists(p)) return new Tool(AbsolutePath.Create(p));
         }
         throw new InvalidOperationException(
-            "dotnet-gitversion not found on PATH or in ~/.dotnet/tools. Install with: dotnet tool install -g GitVersion.Tool --version 6.*");
+            "dotnet-gitversion not found on PATH or in ~/.dotnet/tools. Install with: dotnet tool install -g GitVersion.Tool --version \"6.*\"");
     }
 
     /// <summary>

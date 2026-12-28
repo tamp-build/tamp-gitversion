@@ -8,6 +8,24 @@ Pre-1.0 versions may break public API freely between minor versions; the `0.x` l
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-28 - `[GitVersion]` works on feature, release and hotfix branches
+
+### Fixed
+
+- **`[GitVersion]` failed on every feature, release and hotfix branch** (#18). GitVersion prints `BuildMetaData` as a JSON number on those branches and as `null` on `main` and `develop`; `GitVersionInfo.BuildMetaData` is a string, and the reader refused the number. No target ran: the build stopped with `failed to parse JSON output ... The JSON value could not be converted to System.String. Path: $.BuildMetaData`. Every 6.x tool is affected, and so are a detached HEAD and a branch whose name matches no GitVersion branch rule. The property stays a `string?` and now holds the number as text (`"3"`). The other fields were compared with the output of GitVersion 6.0.0 and 6.8.2, and their types are right.
+
+- **The install hint led to GitVersion 7, which this package cannot run** (#19). Since 2026-11-17 `dotnet tool install -g GitVersion.Tool` installs GitVersion 7, and that rejects the arguments this package passes. The hint, the README and the XML docs now say `dotnet tool install -g GitVersion.Tool --version "6.*"`.
+
+- **A GitVersion 7 tool is now named as the problem** (#19). `[GitVersion]` used to repeat the tool's `Could not parse command line parameter 'json'`, or on Windows, where GitVersion 7 is installed as a `.cmd` file, said only that the system cannot find the file. It now says that the tool is GitVersion 7 or later, that this package supports 6.x, and how to install that.
+
+### Changed
+
+- **`[GitVersion]` refuses GitVersion 7 with `GITVERSION_ARGUMENT_PARSER_VERSION=v6` set** (#19). That variable makes GitVersion 7.0 accept the arguments, but `PreReleaseTag` and `CommitsSinceVersionSource` were then `null` and `PreReleaseLabel` held a different value (`x.1` instead of `x`), without any error.
+
+### After upgrading
+
+If GitVersion 7 is installed, run `dotnet tool uninstall -g GitVersion.Tool` and then `dotnet tool install -g GitVersion.Tool --version "6.*"`. If you use `GitVersion.Run` with `[NuGetPackage("GitVersion.Tool")]`, give the attribute a 6.x `Version`: `GitVersion.Run` only builds the command line and cannot check the tool.
+
 ## [0.3.0] - 2026-11-20 - .NET 11 in, .NET 8 and .NET 9 out
 
 ### Changed
@@ -76,7 +94,7 @@ is a single declaration.
 Autoprobe order:
 1. `Executable` attribute property if set.
 2. `dotnet-gitversion` on PATH (canonical install via
-   `dotnet tool install -g GitVersion.Tool`).
+   `dotnet tool install -g GitVersion.Tool --version "6.*"`).
 3. `gitversion` on PATH (legacy / Chocolatey install).
 
 If none resolve, the binder throws `InvalidOperationException` with the
