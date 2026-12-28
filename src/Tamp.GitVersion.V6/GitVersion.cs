@@ -8,9 +8,13 @@ namespace Tamp.GitVersion.V6;
 /// <remarks>
 /// <para>Resolve the tool via <c>[NuGetPackage]</c>:</para>
 /// <code>
-/// [NuGetPackage("GitVersion.Tool", Version = "6.7.0", ExecutableName = "dotnet-gitversion")]
+/// [NuGetPackage("GitVersion.Tool", Version = "6.8.2", ExecutableName = "dotnet-gitversion")]
 /// readonly Tool GitVersionTool;
 /// </code>
+/// <para>
+/// The <c>Version</c> must be a 6.x one. GitVersion 7 rejects the arguments
+/// this wrapper emits, and it is what you get without a <c>Version</c>.
+/// </para>
 /// <para>
 /// GitVersion's CLI uses single-slash flags (<c>/output</c>, etc.) — this
 /// is a tool quirk, not a wrapper choice; the wrapper emits exactly what

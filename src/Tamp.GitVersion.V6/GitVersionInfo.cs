@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Tamp.GitVersion.V6;
@@ -33,6 +34,12 @@ public sealed class GitVersionInfo
     [JsonPropertyName("PreReleaseNumber")]            public int?    PreReleaseNumber { get; init; }
     [JsonPropertyName("WeightedPreReleaseNumber")]    public int?    WeightedPreReleaseNumber { get; init; }
 
+    /// <summary>
+    /// The number of commits since the version source, as text, on a branch in
+    /// <c>ManualDeployment</c> mode (by default feature, release, hotfix and unknown
+    /// branches); <c>null</c> on other branches. GitVersion prints it as a JSON number.
+    /// </summary>
+    [JsonConverter(typeof(NumberOrStringConverter))]
     [JsonPropertyName("BuildMetaData")]               public string? BuildMetaData { get; init; }
     [JsonPropertyName("BuildMetaDataPadded")]         public string? BuildMetaDataPadded { get; init; }
     [JsonPropertyName("FullBuildMetaData")]           public string? FullBuildMetaData { get; init; }
@@ -64,4 +71,18 @@ public sealed class GitVersionInfo
     public Dictionary<string, System.Text.Json.JsonElement> Raw { get; init; } = new();
 
     public override string ToString() => SemVer;
+
+    /// <summary>Reads a JSON string, or a JSON number as its text. System.Text.Json refuses the number by itself.</summary>
+    private sealed class NumberOrStringConverter : JsonConverter<string>
+    {
+        public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            if (reader.TokenType != JsonTokenType.Number) return reader.GetString();
+            using var number = JsonDocument.ParseValue(ref reader);
+            return number.RootElement.GetRawText();
+        }
+
+        public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options) =>
+            writer.WriteStringValue(value);
+    }
 }

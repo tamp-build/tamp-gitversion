@@ -4,13 +4,24 @@ GitVersion CLI wrapper for [Tamp](https://github.com/tamp-build/tamp).
 
 | Package | GitVersion | Status |
 |---|---|---|
-| [`Tamp.GitVersion.V6`](src/Tamp.GitVersion.V6) | 6.x | live (0.1.0) |
+| [`Tamp.GitVersion.V6`](src/Tamp.GitVersion.V6) | 6.x only (tested with 6.8.2) | live |
 
 Derives a SemVer product version from a GitFlow / GitHub-flow / trunk-based
 git history. Full CLI surface — outputs (json / file / buildserver /
 dotenv), single-variable extraction, custom format strings, config +
 override-config, assembly-info / project-file / WiX patching, and
 remote-repo args.
+
+**GitVersion 7 is not supported.** It takes different arguments and gives some
+output variables a different meaning. An install without a version gets
+GitVersion 7 or later, so always name the 6.x line:
+
+```
+dotnet tool install -g GitVersion.Tool --version "6.*"
+```
+
+The same goes for `[NuGetPackage("GitVersion.Tool", Version = "6.8.2", ...)]`:
+give it a 6.x `Version`.
 
 Requires `Tamp.Core ≥ 1.0.0`.
 
@@ -29,7 +40,7 @@ third-party tools with their own release schedule live outside main.
 In your build script's `Directory.Packages.props`:
 
 ```xml
-<PackageVersion Include="Tamp.GitVersion.V6" Version="0.1.0" />
+<PackageVersion Include="Tamp.GitVersion.V6" Version="0.3.1" />
 ```
 
 In `build/Build.csproj`:
@@ -51,7 +62,8 @@ class Build : TampBuild
     [GitVersion] readonly GitVersionInfo Version = null!;
     //  ↑ GitVersion 6.x runs once at bind time; result is typed + cached.
     //    Default executable: dotnet-gitversion (then gitversion). Override
-    //    via [GitVersion(Executable = "...")] if needed.
+    //    via [GitVersion(Executable = "...")] if needed. A GitVersion 7
+    //    tool is refused with an error that says so.
 
     Target Image => _ => _.Executes(() =>
         Docker.Build(s => s
@@ -62,7 +74,9 @@ class Build : TampBuild
 `GitVersionInfo` carries the full GitVersion 6.x output schema: `Major` /
 `Minor` / `Patch`, `MajorMinorPatch`, `SemVer`, `FullSemVer`,
 `AssemblySemVer`, `InformationalVersion`, `BranchName` / `EscapedBranchName` /
-`Sha` / `ShortSha`, `PreReleaseTag` family, `CommitsSinceVersionSource`,
+`Sha` / `ShortSha`, `PreReleaseTag` family, `BuildMetaData` (the commit count
+as text on feature / release / hotfix branches, `null` on `main` and
+`develop`, with GitVersion's default configuration), `CommitsSinceVersionSource`,
 `UncommittedChanges`, `CommitDate`, plus a `Raw` dictionary that captures
 any new fields the upstream CLI adds in patch versions.
 
@@ -82,7 +96,7 @@ class Build : TampBuild
 {
     public static int Main(string[] args) => Execute<Build>(args);
 
-    [NuGetPackage("GitVersion.Tool", Version = "6.7.0", ExecutableName = "dotnet-gitversion")]
+    [NuGetPackage("GitVersion.Tool", Version = "6.8.2", ExecutableName = "dotnet-gitversion")]
     readonly Tool GitVersionTool = null!;
 
     string? _semVer;
